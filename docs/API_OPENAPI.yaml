@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: Finomal Pre-Authorization Fraud Intelligence API
+  version: 1.0.0
+  description: >
+    Prototype REST API combining IIP, STA, AMND, PTFP, CFTI, and PPFIC on synthetic data.
+servers:
+  - url: /api
+paths:
+  /health:
+    get:
+      summary: Health & runtime stack check
+      responses:
+        '200':
+          description: Service healthy
+  /auth/bootstrap:
+    post:
+      summary: One-time workspace passcode setup for Analyst, Supervisor, and Admin
+      responses:
+        '201':
+          description: Credentials initialized
+        '409':
+          description: Already claimed
+  /auth/login:
+    post:
+      summary: Authenticate role account and receive Bearer token
+      responses:
+        '200':
+          description: Authenticated
+        '401':
+          description: Invalid credentials
+  /overview:
+    get:
+      summary: Database-computed KPI counts and recent activity
+      responses:
+        '200':
+          description: Overview metrics
+  /assess:
+    post:
+      summary: Evaluate a transaction through all six signal modules before authorization
+      responses:
+        '200':
+          description: Assessment score, component breakdown, ranked indicators, and action
+        '400':
+          description: Zod validation error
+  /network/graph:
+    get:
+      summary: Full directed graph nodes and edges (AMND)
+      responses:
+        '200':
+          description: Graph payload
+  /network/account/{id}:
+    get:
+      summary: Single-account AMND deep dive
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Network detectors & connected counterparties
+  /cases:
+    get:
+      summary: List investigation cases, notes, and evidence
+      responses:
+        '200':
+          description: Cases list
+    post:
+      summary: Open new investigation case (Analyst or Supervisor)
+      responses:
+        '201':
+          description: Case created
+        '403':
+          description: Forbidden
+  /threat-intel:
+    get:
+      summary: Threat indicators, PSI/KS drift metrics, and model update queue
+      responses:
+        '200':
+          description: Threat intelligence overview
+  /threat-intel/model-updates/{id}/validate:
+    post:
+      summary: Analyst validation of model update proposal
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Validated
+  /threat-intel/model-updates/{id}/approve:
+    post:
+      summary: Supervisor approval of validated model update
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Approved
+  /ppfic:
+    get:
+      summary: Simulated Bank A/B/C pseudonymized matching (prototype, NOT cryptographic PSI)
+      responses:
+        '200':
+          description: Cross-bank matches
+  /test-suite/run:
+    post:
+      summary: Execute 200-transaction deterministic evaluation & security checks
+      responses:
+        '200':
+          description: Metrics, confusion matrix, and latency
+  /config/weights:
+    put:
+      summary: Update central engine weights (Admin only)
+      responses:
+        '200':
+          description: Updated weights
+  /demo/reset:
+    post:
+      summary: Reset synthetic SQLite demo baseline
+      responses:
+        '200':
+          description: Reset complete

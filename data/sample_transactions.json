@@ -1,0 +1,63 @@
+{
+  "syntheticDataOnly": true,
+  "seed": 20261202,
+  "policyThresholds": {
+    "LOW": "0-29",
+    "MEDIUM": "30-59",
+    "HIGH": "60-100"
+  },
+  "sampleScenarios": [
+    {
+      "name": "Scenario A - Normal Customer Transaction",
+      "senderId": "ACC-1001",
+      "receiverId": "ACC-1002",
+      "amount": 240,
+      "txType": "ach",
+      "deviceFamiliarity": "known",
+      "newBeneficiary": false,
+      "loginHour": 14,
+      "expectedClassification": "LOW"
+    },
+    {
+      "name": "Scenario B - Unusual Login + New Beneficiary",
+      "senderId": "ACC-1005",
+      "receiverId": "ACC-1014",
+      "amount": 2950,
+      "txType": "instant_transfer",
+      "deviceFamiliarity": "new",
+      "newBeneficiary": true,
+      "loginHour": 2,
+      "ipGeoMismatch": true,
+      "failedLogins": 2,
+      "sessionAnomaly": true,
+      "sessionSpeedSec": 32,
+      "expectedClassification": "HIGH"
+    },
+    {
+      "name": "Scenario C - Receiver Inside Suspicious Network",
+      "senderId": "ACC-1006",
+      "receiverId": "ACC-2007",
+      "amount": 4850,
+      "txType": "instant_transfer",
+      "deviceFamiliarity": "new",
+      "newBeneficiary": true,
+      "loginHour": 3,
+      "ipGeoMismatch": true,
+      "failedLogins": 1,
+      "sessionAnomaly": true,
+      "sessionSpeedSec": 26,
+      "expectedClassification": "HIGH"
+    },
+    {
+      "name": "False-Positive Edge - Large Transfer + New Device Only",
+      "senderId": "ACC-1003",
+      "receiverId": "ACC-1004",
+      "amount": 6400,
+      "txType": "wire",
+      "deviceFamiliarity": "new",
+      "newBeneficiary": false,
+      "loginHour": 11,
+      "expectedNonHigh": true
+    }
+  ]
+}
