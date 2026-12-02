@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -32,6 +33,7 @@ const db = getDb();
 ensureSeeded(db);
 
 const app = express();
+app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '512kb' }));
 app.use(attachOptionalAuth);
@@ -839,7 +841,10 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(process.cwd(), 'dist');
+    const cwdDist = path.resolve(process.cwd(), 'dist');
+    const distDir = fs.existsSync(path.join(cwdDist, 'index.html'))
+      ? cwdDist
+      : import.meta.dirname;
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       const indexHtml = path.join(distDir, 'index.html');

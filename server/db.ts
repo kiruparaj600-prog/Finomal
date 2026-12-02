@@ -8,11 +8,14 @@ let dbInstance: DatabaseSync | null = null;
 export function getDb(): DatabaseSync {
   if (dbInstance) return dbInstance;
 
-  const dataDir = path.resolve(process.cwd(), 'data');
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  const customPath = process.env.SQLITE_PATH?.trim();
+  const dbPath = customPath
+    ? path.resolve(customPath)
+    : path.join(path.resolve(process.cwd(), 'data'), 'finomal.sqlite');
+  const parentDir = path.dirname(dbPath);
+  if (!fs.existsSync(parentDir)) {
+    fs.mkdirSync(parentDir, { recursive: true });
   }
-  const dbPath = path.join(dataDir, 'finomal.sqlite');
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA foreign_keys = ON;');
